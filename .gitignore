@@ -1,0 +1,9 @@
+.venv/
+data/
+runs/
+__pycache__/
+*.pt
+.ipynb_checkpoints/
+
+# documento de contexto (não versionado)
+*.pdf

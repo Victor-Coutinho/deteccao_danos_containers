@@ -1,0 +1,6 @@
+# Preparo dos dados na máquina local (sem PyTorch; o treino roda no Colab).
+huggingface_hub
+pillow
+imagehash
+numpy
+pyyaml
