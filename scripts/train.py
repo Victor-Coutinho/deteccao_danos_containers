@@ -50,11 +50,17 @@ AP_KEY, AP50_KEY = "metrics/mAP50-95(B)", "metrics/mAP50(B)"
 
 def read_results(csv_path: Path) -> list[dict]:
     with open(csv_path, newline="") as f:
-        return [{k.strip(): float(v) for k, v in row.items()} for row in csv.DictReader(f)]
+        rows = [{k.strip(): float(v) if v not in ("", None) else 0.0 for k, v in row.items()}
+                for row in csv.DictReader(f)]
+    for r in rows:  # com --no-val as épocas sem validação podem vir sem as colunas de métrica
+        r.setdefault(AP_KEY, 0.0)
+        r.setdefault(AP50_KEY, 0.0)
+    return rows
 
 
 def run(cfg: dict, data: Path, project: Path, name: str, epochs: int, plots: bool = False,
-        on_epoch=None, amp: bool = True, workers: int = 2, weights: str = "rtdetr-l.pt") -> dict:
+        on_epoch=None, amp: bool = True, workers: int = 2, weights: str = "rtdetr-l.pt",
+        val: bool = True) -> dict:
     """Treina uma configuração e devolve o resumo; pula se já houver summary.json.
 
     on_epoch(epoch, ap) -> bool é chamado ao fim de cada época; True interrompe
@@ -91,7 +97,7 @@ def run(cfg: dict, data: Path, project: Path, name: str, epochs: int, plots: boo
         model.train(
             data=str(data), epochs=epochs, patience=0, seed=SEED, deterministic=False, amp=amp,
             workers=workers, cache="ram", project=str(run_dir.parent), name=run_dir.name, exist_ok=True,
-            plots=plots, **FIXED, **cfg,
+            plots=plots, val=val, **FIXED, **cfg,
         )
 
     rows = read_results(run_dir / "results.csv")
@@ -206,7 +212,8 @@ def cmd_final(args) -> None:
     exp = Path(args.project) / EXPERIMENT
     name = f"{label}_{args.variant}"
     data = DATASET / "yamls" / f"final_{args.variant}.yaml"
-    run(cfg, data, exp, name, args.epochs, plots=True, amp=not args.no_amp, workers=args.workers)
+    run(cfg, data, exp, name, args.epochs, plots=True, amp=not args.no_amp, workers=args.workers,
+        val=not args.no_val)
     print("\nAvaliação única no teste, com o last.pt:")
     evaluate_subprocess(exp / name / "weights" / "last.pt", data, "test", exp / name / "coco_test.json")
 
@@ -225,6 +232,9 @@ def main() -> None:
         if name == "cv":
             p.add_argument("--folds", type=int, nargs="+", default=list(range(N_FOLDS)))
             p.add_argument("--keep-weights", action="store_true", help="não apaga os pesos de cada fold")
+        else:
+            p.add_argument("--no-val", action="store_true",
+                           help="não valida a cada época (só na última); economiza tempo no treino final")
     args = ap.parse_args()
     {"cv": cmd_cv, "final": cmd_final}[args.cmd](args)
 
