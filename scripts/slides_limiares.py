@@ -90,6 +90,30 @@ def predict_all(weights: str, images: list[Path], conf: float, imgsz: int) -> di
     return preds
 
 
+def nms(pred: list, iou_thr: float, agnostic: bool = False) -> list:
+    """NMS clássico (pós-processamento opcional; o RT-DETR original não usa)."""
+    keep = []
+    for p in sorted(pred, key=lambda q: -q[5]):
+        if all(iou(p[1:5], k[1:5]) < iou_thr for k in keep if agnostic or k[0] == p[0]):
+            keep.append(p)
+    return keep
+
+
+def overlap_stats(preds: dict, t: float) -> dict:
+    """Quantas predições (conf >= t) se sobrepõem (IoU >= 0,5) a outra mais confiante."""
+    n = dup_same = dup_other = 0
+    for pr in preds.values():
+        pr = sorted([p for p in pr if p[5] >= t], key=lambda q: -q[5])
+        for i, p in enumerate(pr):
+            n += 1
+            higher = pr[:i]
+            if any(q[0] == p[0] and iou(p[1:5], q[1:5]) >= 0.5 for q in higher):
+                dup_same += 1
+            elif any(q[0] != p[0] and iou(p[1:5], q[1:5]) >= 0.5 for q in higher):
+                dup_other += 1
+    return {"predicoes": n, "duplicadas_mesma_classe": dup_same, "sobrepostas_outra_classe": dup_other}
+
+
 def metrics(images, gts, preds, thresholds, sources) -> list[dict]:
     rows = []
     for t in thresholds:
@@ -119,6 +143,7 @@ def metrics(images, gts, preds, thresholds, sources) -> list[dict]:
             r = T / G if G else 0.0
             rows.append({"limiar": t, "classe": CLASS_NAMES.get(c, c), "precisao": p, "revocacao": r,
                          "F1": 2 * p * r / (p + r) if p + r else 0.0, "TP": T, "FP": F, "FN": G - T, "caixas_GT": G})
+        rows.append({"limiar": t, "classe": "sobreposicao", **overlap_stats(preds, t)})
         rows.append({"limiar": t, "classe": "sem_dano", "imagens": neg_imgs, "imagens_com_fp": neg_with_fp,
                      "taxa_imagens_com_fp": neg_with_fp / neg_imgs if neg_imgs else 0.0,
                      "fp_por_imagem": neg_fp / neg_imgs if neg_imgs else 0.0,
@@ -127,7 +152,7 @@ def metrics(images, gts, preds, thresholds, sources) -> list[dict]:
 
 
 def plot_metrics(rows, thresholds, out: Path) -> None:
-    cls_rows = [r for r in rows if r["classe"] != "sem_dano"]
+    cls_rows = [r for r in rows if r["classe"] not in ("sem_dano", "sobreposicao")]
     neg_rows = [r for r in rows if r["classe"] == "sem_dano"]
     fig, axes = plt.subplots(1, 4, figsize=(19, 4.8))
     series = [(n, CLASS_COLORS[c], "-") for c, n in CLASS_NAMES.items()] + [("todas", TEXT, "--")]
@@ -213,8 +238,12 @@ def main() -> None:
     ap.add_argument("--per-class", type=int, default=3)
     ap.add_argument("--neg", type=int, default=3)
     ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--preds", type=Path, help="predicoes.json de uma rodada anterior (não usa a GPU)")
+    ap.add_argument("--nms", type=float, help="aplica NMS com este IoU antes dos limiares (ex.: 0.5)")
+    ap.add_argument("--agnostic", action="store_true", help="NMS entre classes diferentes também")
     args = ap.parse_args()
     out, ths = args.out, sorted(args.thresholds)
+    tag = "" if args.nms is None else f" (com NMS IoU {args.nms}{', agnóstico' if args.agnostic else ''})"
     out.mkdir(parents=True, exist_ok=True)
 
     images = [str(p) for p in load_list(args.list)]
@@ -223,7 +252,7 @@ def main() -> None:
     src_file = DATASET / "sources.csv"
     sources = {r["imagem"].rsplit(".", 1)[0]: r["fonte"] for r in read_csv(src_file)} if src_file.exists() else {}
 
-    pred_file = out / "predicoes.json"
+    pred_file = args.preds or out / "predicoes.json"
     if pred_file.exists():
         preds = json.loads(pred_file.read_text())
         print("predições lidas de", pred_file)
@@ -232,6 +261,8 @@ def main() -> None:
         preds = predict_all(args.weights, [Path(i) for i in images], ths[0], args.imgsz)
         pred_file.write_text(json.dumps(preds))
 
+    if args.nms is not None:
+        preds = {k: nms(v, args.nms, args.agnostic) for k, v in preds.items()}
     rows = metrics(images, gts, preds, ths, sources)
     keys = list(dict.fromkeys(k for r in rows for k in r))
     with open(out / "metricas_por_limiar.csv", "w", newline="") as f:
@@ -239,17 +270,25 @@ def main() -> None:
         w.writeheader()
         w.writerows({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in rows)
 
-    md = ["# Métricas por limiar de confiança (teste)", "",
+    md = [f"# Métricas por limiar de confiança (teste){tag}", "",
           f"Acerto = IoU ≥ {IOU_TP} com uma caixa anotada da mesma classe. O AP não depende do limiar.", "",
           "| Limiar | Classe | Precisão | Revocação | F1 | TP | FP | FN |", "|---|---|---|---|---|---|---|---|"]
     md += [f"| {r['limiar']:.2f} | {r['classe']} | {r['precisao']:.3f} | {r['revocacao']:.3f} | {r['F1']:.3f} | "
-           f"{r['TP']} | {r['FP']} | {r['FN']} |" for r in rows if r["classe"] != "sem_dano"]
+           f"{r['TP']} | {r['FP']} | {r['FN']} |" for r in rows if r["classe"] not in ("sem_dano", "sobreposicao")]
     md += ["", "## Imagens sem dano", "", "| Limiar | Com falso positivo | FP por imagem | Por fonte |", "|---|---|---|---|"]
     for r in rows:
         if r["classe"] == "sem_dano":
             fontes = ", ".join(f"{k[8:]} {v:.0%}" for k, v in r.items() if k.startswith("taxa_fp_"))
             md.append(f"| {r['limiar']:.2f} | {r['imagens_com_fp']}/{r['imagens']} ({r['taxa_imagens_com_fp']:.0%}) | "
                       f"{r['fp_por_imagem']:.2f} | {fontes} |")
+    md += ["", "## Caixas previstas sobrepostas (IoU ≥ 0,5 com outra mais confiante)", "",
+           "| Limiar | Predições | Duplicadas (mesma classe) | Sobre outra classe |", "|---|---|---|---|"]
+    for r in rows:
+        if r["classe"] == "sobreposicao":
+            n = r["predicoes"] or 1
+            md.append(f"| {r['limiar']:.2f} | {r['predicoes']} | {r['duplicadas_mesma_classe']} "
+                      f"({r['duplicadas_mesma_classe'] / n:.0%}) | {r['sobrepostas_outra_classe']} "
+                      f"({r['sobrepostas_outra_classe'] / n:.0%}) |")
     (out / "metricas_por_limiar.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
     plot_metrics(rows, ths, out)
@@ -277,7 +316,7 @@ def main() -> None:
             fig.tight_layout(rect=(0, 0.07, 1, 0.97))
             fig.savefig(out / f"comparacao_{group}_{Path(img).stem}.png", dpi=120)
             plt.close(fig)
-        fig_g.suptitle(f"GT × predição por limiar de confiança: {group.replace('_', ' ')}", fontsize=15,
+        fig_g.suptitle(f"GT × predição por limiar de confiança: {group.replace('_', ' ')}{tag}", fontsize=15,
                        fontweight="bold", color=TEXT)
         fig_g.legend(handles=legend, loc="lower center", ncol=5, frameon=False, fontsize=11)
         fig_g.tight_layout(rect=(0, 0.03, 1, 0.97))
