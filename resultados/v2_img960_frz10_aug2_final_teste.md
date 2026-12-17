@@ -71,3 +71,41 @@ Medidas no limiar de confiança que maximiza o F1 médio (padrão do Ultralytics
 - Há muitos falsos positivos em fotos reais de containers sem dano ("campo", 64%), embora o treino tenha incluído imagens dessa fonte.
 - A curva de treino (`results.csv`) mostra a perda de treino caindo até o fim e um salto na perda de classificação quando o mosaic desliga (época 31). Como o treino final não valida a cada época, não há curva de validação.
 - Comparação com o experimento anterior (v1: 640 px, backbone treinável, sem augmentation offline, 100 épocas): na validação dos folds, a v1 teve AP de 0,03 a 0,05 e AP50 de 0,08 a 0,14. Os conjuntos avaliados são diferentes (folds × teste), então a comparação é só indicativa.
+
+## Limiar de confiança e caixas sobrepostas (NMS)
+
+O limiar é só um filtro aplicado às predições: não exige retreino e não muda o AP.
+Acerto = IoU ≥ 0,5 com uma caixa anotada da mesma classe. Todas as classes juntas, no teste:
+
+| Limiar | Variante | Caixas previstas | Duplicadas | Precisão | Revocação | F1 | Sem dano com FP |
+|---|---|---|---|---|---|---|---|
+| 0,25 | sem NMS (RT-DETR puro) | 3513 | 2396 (68%) | 0,070 | 0,531 | 0,124 | 52% |
+| 0,25 | com NMS (IoU 0,5) | 1258 | 0 | 0,183 | 0,495 | 0,267 | 52% |
+| 0,30 | sem NMS | 2059 | 1415 (69%) | 0,096 | 0,424 | 0,156 | 35% |
+| 0,30 | com NMS | 709 | 0 | 0,260 | 0,396 | 0,313 | 35% |
+| 0,35 | sem NMS | 1187 | 805 (68%) | 0,136 | 0,346 | 0,195 | 22% |
+| 0,35 | com NMS | 408 | 0 | 0,370 | 0,325 | 0,346 | 22% |
+
+- O RT-DETR dispensa o NMS porque, no treino, cada objeto é associado a uma única query (pareamento húngaro): as
+  demais queries aprendem a dar confiança baixa. Essa supressão é aprendida, e só funciona bem quando o modelo
+  separa com clareza a caixa certa das duplicatas (no COCO, cerca de 0,8 contra menos de 0,1).
+- Aqui o modelo é fraco (AP 0,07) e quase todas as predições ficam entre 0,25 e 0,5: caixa certa e duplicatas
+  têm confiança parecida e passam juntas pelo limiar. Cerca de 68% das caixas previstas são duplicatas.
+- As anotações não explicam isso: nenhuma caixa anotada tem IoU ≥ 0,5 com outra da mesma classe
+  (7,4% das caixas estão dentro de uma caixa maior, como amassados pequenos dentro de um grande).
+- NMS como pós-processamento elimina as duplicatas: a precisão sobe de 2,5 a 2,7 vezes e a revocação cai
+  pouco (de 2 a 4 pontos). O melhor F1 é 0,35, com NMS e limiar 0,35.
+- A taxa de imagens sem dano com falso positivo não muda com o NMS (ele só remove repetições). Ela cai com o
+  limiar: 52% → 35% → 22%. Fotos reais (campo) e renders 3D são as fontes mais confundidas.
+
+## Arquivos
+
+Em `resultados/treino_final_v2/` (cópia da pasta do Drive; os pesos `.pt` não vão para o git):
+
+- `metricas_teste_coco.csv`, `precisao_revocacao_teste.csv`, `coco_test.json`, `summary.json`, `results.csv`
+- curvas e matriz de confusão do Ultralytics: `BoxPR_curve.png`, `BoxF1_curve.png`, `confusion_matrix_normalized.png`, `results.png`
+- `gt_vs_pred/`: GT × predição (conf 0,25), por imagem e painéis por classe
+- `limiares/` e `limiares_nms/`: GT | 0,25 | 0,30 | 0,35, gráfico e tabela de métricas, sem e com NMS
+- `nms_comparacao/`: gráfico sem × com NMS e exemplos com muitas duplicatas
+
+Figuras do dataset em `resultados/figuras_dataset/`.

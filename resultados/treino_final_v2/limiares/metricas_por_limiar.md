@@ -1,6 +1,6 @@
-# Métricas por limiar de confiança (teste), sem NMS
+# Métricas por limiar de confiança (teste)
 
-Treino final v2 (`v2_img960_frz10_aug2/paper_neg10`). Acerto = IoU ≥ 0.5 com uma caixa anotada da mesma classe. O AP não depende do limiar.
+Acerto = IoU ≥ 0.5 com uma caixa anotada da mesma classe. O AP não depende do limiar.
 
 | Limiar | Classe | Precisão | Revocação | F1 | TP | FP | FN |
 |---|---|---|---|---|---|---|---|
@@ -24,3 +24,11 @@ Treino final v2 (`v2_img960_frz10_aug2/paper_neg10`). Acerto = IoU ≥ 0.5 com u
 | 0.25 | 52/100 (52%) | 3.39 | campo 64%, catalogo 23%, render3d 67%, web 50% |
 | 0.30 | 35/100 (35%) | 1.60 | campo 44%, catalogo 13%, render3d 50%, web 0% |
 | 0.35 | 22/100 (22%) | 0.79 | campo 28%, catalogo 10%, render3d 28%, web 0% |
+
+## Caixas previstas sobrepostas (IoU ≥ 0,5 com outra mais confiante)
+
+| Limiar | Predições | Duplicadas (mesma classe) | Sobre outra classe |
+|---|---|---|---|
+| 0.25 | 3513 | 2396 (68%) | 37 (1%) |
+| 0.30 | 2059 | 1415 (69%) | 12 (1%) |
+| 0.35 | 1187 | 805 (68%) | 4 (0%) |

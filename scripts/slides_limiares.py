@@ -194,7 +194,7 @@ def plot_metrics(rows, thresholds, out: Path) -> None:
 def draw(ax, im, boxes, title, ok=None) -> None:
     ax.imshow(im)
     ax.axis("off")
-    ax.set_title(title, fontsize=11, color=TEXT)
+    ax.set_title(title, fontsize=11, color=TEXT, pad=16)  # espaço para os rótulos de confiança acima das caixas
     for i, b in enumerate(boxes):
         c, x1, y1, x2, y2 = b[:5]
         wrong = ok is not None and not ok[i]

@@ -1,0 +1,25 @@
+{
+  "nome": "paper_neg10",
+  "data": "/content/data/containers/yamls/final_neg10.yaml",
+  "config": {
+    "lr0": 0.0001,
+    "lrf": 0.01,
+    "weight_decay": 0.0001,
+    "warmup_epochs": 3,
+    "cos_lr": false,
+    "batch": 8,
+    "mosaic": 1.0,
+    "mixup": 0.0,
+    "scale": 0.5,
+    "degrees": 0.0
+  },
+  "epocas_planejadas": 40,
+  "epocas_rodadas": 40,
+  "podado": false,
+  "AP_final": 0.07939,
+  "AP50_final": 0.17898,
+  "AP_melhor": 0.07939,
+  "epoca_melhor": 40,
+  "batch_usado": 8,
+  "minutos": 26.24767216046651
+}

@@ -1,0 +1,218 @@
+{
+  "pesos": "/content/drive/MyDrive/deteccao_danos_containerss/runs/final/v2_img960_frz10_aug2/paper_neg10/weights/last.pt",
+  "data": "/content/data/containers/yamls/final_neg10.yaml",
+  "parte": "test",
+  "lista": "test.txt",
+  "imagens": 174,
+  "geral": {
+    "AP": 0.07404534859723289,
+    "AP50": 0.16517273334591473,
+    "AP75": 0.061079952960609855,
+    "AP_pequeno": 0.08508739792545493,
+    "AP_medio": 0.09648166536930951,
+    "AP_grande": 0.06404605696819508,
+    "AR100": 0.4157821350762527
+  },
+  "por_classe": {
+    "amassado": {
+      "AP": 0.05422178016963091,
+      "AP50": 0.14323038423934795,
+      "AP75": 0.028291273141676555,
+      "AP_pequeno": 0.1027213182202811,
+      "AP_medio": 0.05910343094398727,
+      "AP_grande": 0.04307367500597377,
+      "AR100": 0.33911111111111114
+    },
+    "furo": {
+      "AP": 0.14158066705872194,
+      "AP50": 0.28555850481809075,
+      "AP75": 0.14287087917137015,
+      "AP_pequeno": 0.12051526437730321,
+      "AP_medio": 0.20257007719181735,
+      "AP_grande": 0.11629428366220379,
+      "AR100": 0.58
+    },
+    "ferrugem": {
+      "AP": 0.026333598563345793,
+      "AP50": 0.06672931098030549,
+      "AP75": 0.012077706568782884,
+      "AP_pequeno": 0.03202561117878046,
+      "AP_medio": 0.027771487972123927,
+      "AP_grande": 0.0327702122364077,
+      "AR100": 0.32823529411764707
+    }
+  },
+  "objetos_por_tamanho": {
+    "amassado": {
+      "pequeno": 40,
+      "medio": 139,
+      "grande": 46
+    },
+    "furo": {
+      "pequeno": 9,
+      "medio": 36,
+      "grande": 25
+    },
+    "ferrugem": {
+      "pequeno": 70,
+      "medio": 63,
+      "grande": 37
+    }
+  },
+  "falsos_positivos_sem_dano": {
+    "limiar_conf": 0.25,
+    "imagens_sem_dano": 100,
+    "imagens_com_fp": 52,
+    "taxa_imagens_com_fp": 0.52,
+    "fp_por_imagem": 3.39,
+    "fp_por_classe": {
+      "amassado": 103,
+      "furo": 44,
+      "ferrugem": 192
+    },
+    "por_fonte": {
+      "campo": {
+        "imagens": 50,
+        "imagens_com_fp": 32,
+        "taxa_imagens_com_fp": 0.64
+      },
+      "catalogo": {
+        "imagens": 30,
+        "imagens_com_fp": 7,
+        "taxa_imagens_com_fp": 0.23333333333333334
+      },
+      "render3d": {
+        "imagens": 18,
+        "imagens_com_fp": 12,
+        "taxa_imagens_com_fp": 0.6666666666666666
+      },
+      "web": {
+        "imagens": 2,
+        "imagens_com_fp": 1,
+        "taxa_imagens_com_fp": 0.5
+      }
+    },
+    "piores": [
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00010.jpg",
+        "fonte": "campo",
+        "max_conf": 0.51297,
+        "n_fp": 38
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00323.jpg",
+        "fonte": "catalogo",
+        "max_conf": 0.46821,
+        "n_fp": 12
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00640.jpg",
+        "fonte": "campo",
+        "max_conf": 0.45,
+        "n_fp": 12
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00140.jpg",
+        "fonte": "campo",
+        "max_conf": 0.43081,
+        "n_fp": 6
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00717.jpg",
+        "fonte": "catalogo",
+        "max_conf": 0.42885,
+        "n_fp": 9
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00062.jpg",
+        "fonte": "campo",
+        "max_conf": 0.4271,
+        "n_fp": 5
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00364.png",
+        "fonte": "render3d",
+        "max_conf": 0.41091,
+        "n_fp": 7
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00175.jpg",
+        "fonte": "campo",
+        "max_conf": 0.40503,
+        "n_fp": 13
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00371.png",
+        "fonte": "render3d",
+        "max_conf": 0.39568,
+        "n_fp": 7
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00022.jpg",
+        "fonte": "campo",
+        "max_conf": 0.39339,
+        "n_fp": 17
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00063.jpg",
+        "fonte": "campo",
+        "max_conf": 0.3933,
+        "n_fp": 6
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00366.png",
+        "fonte": "render3d",
+        "max_conf": 0.39312,
+        "n_fp": 9
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00004.jpg",
+        "fonte": "campo",
+        "max_conf": 0.38763,
+        "n_fp": 16
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00020.jpg",
+        "fonte": "campo",
+        "max_conf": 0.38589,
+        "n_fp": 12
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00190.jpg",
+        "fonte": "campo",
+        "max_conf": 0.38175,
+        "n_fp": 16
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00107.jpg",
+        "fonte": "campo",
+        "max_conf": 0.37889,
+        "n_fp": 9
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00201.jpg",
+        "fonte": "campo",
+        "max_conf": 0.37256,
+        "n_fp": 13
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00365.png",
+        "fonte": "render3d",
+        "max_conf": 0.37233,
+        "n_fp": 9
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00232.jpg",
+        "fonte": "campo",
+        "max_conf": 0.36697,
+        "n_fp": 4
+      },
+      {
+        "imagem": "/content/data/containers/images/all/bbox_nodmg_00305.jpg",
+        "fonte": "catalogo",
+        "max_conf": 0.36169,
+        "n_fp": 4
+      }
+    ]
+  }
+}

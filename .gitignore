@@ -6,3 +6,6 @@ __pycache__/
 .ipynb_checkpoints/
 
 # documento de contexto (não versionado)
+*.pdf
+# downloads do Drive
+drive/
