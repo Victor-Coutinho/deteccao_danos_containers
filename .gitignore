@@ -9,3 +9,5 @@ __pycache__/
 *.pdf
 # downloads do Drive
 drive/
+# arquivos compactados (cópias locais)
+*.zip
