@@ -23,7 +23,7 @@ from PIL import Image, ImageOps
 from common import CLASS_NAMES, DATASET, SEED, find_label, parse_label
 from hparams import FIXED
 
-COLORS = {0: "#1f77b4", 1: "#d62728", 2: "#ff7f0e"}  # amassado azul, furo vermelho, ferrugem laranja
+COLORS = {0: "#257de0", 1: "#f47230", 2: "#00b894"}  # amassado azul, furo laranja, ferrugem verde-água (iguais às figuras do dataset)
 
 
 def load_list(list_file: Path) -> list[Path]:
@@ -41,7 +41,7 @@ def draw(ax, im, boxes, title, scores=None) -> None:
     ax.imshow(im)
     ax.set_title(title, fontsize=11)
     ax.axis("off")
-    lw = max(1.5, im.width / 400)
+    lw = 2.0  # em pontos da figura (não pixels da imagem)
     for i, (c, x1, y1, x2, y2) in enumerate(boxes):
         ax.add_patch(patches.Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, ec=COLORS[c], lw=lw))
         txt = CLASS_NAMES[c] + (f" {scores[i]:.2f}" if scores is not None else "")

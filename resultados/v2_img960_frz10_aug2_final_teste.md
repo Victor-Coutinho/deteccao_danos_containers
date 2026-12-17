@@ -16,7 +16,7 @@ Data: 16/12/2026. Arquivos originais no Drive, em
 | Batch | 8 |
 | Épocas | 40 (mosaic desligado nas 10 últimas) |
 | Augmentation | online: mosaic 1.0, scale 0.5, flip horizontal 0.5; offline: 2 cópias por imagem com dano (recorte com zoom, flip, brilho, contraste, cor, desfoque) |
-| Dados de treino | 375 imagens com dano + 750 cópias aumentadas + 42 sem dano (fonte "campo", 10%) |
+| Dados de treino | 1250 imagens: 375 com dano + 750 cópias aumentadas + 125 sem dano (fonte "campo", 10% do total) |
 | Teste | 74 imagens com dano + 100 sem dano (nunca usadas no treino); avaliado uma vez, com o `last.pt` |
 | Semente | 42 |
 | Tempo de treino | 26,2 min (cerca de 38 s por época) |
